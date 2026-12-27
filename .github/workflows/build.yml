@@ -1,0 +1,24 @@
+name: Build AU for macOS 10.12
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release -j 4
+      - name: Check, sign and validate
+        run: |
+          APP="build/NowavesAnalogTape_artefacts/Release/AU/NOWAVES ANALOG TAPE.component"
+          codesign --force --sign - "$APP"
+          otool -l "$APP/Contents/MacOS/NOWAVES ANALOG TAPE" | grep -A4 -E "LC_VERSION_MIN|LC_BUILD_VERSION"
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "$APP" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 5
+          auval -v aufx Nwtp Nwvs
+          ditto -c -k --keepParent "$APP" NOWAVES_AU.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOWAVES_AU
+          path: NOWAVES_AU.zip
