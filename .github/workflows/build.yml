@@ -2,7 +2,7 @@ name: Build AU for macOS 10.12
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
