@@ -2,7 +2,7 @@ name: Build AU for macOS 10.12
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -16,7 +16,7 @@ jobs:
           cp -R "$APP" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           sleep 5
-          auval -v aufx Nwtp Nwvs
+          arch -x86_64 auval -v aufx Nwtp Nwvs
           ditto -c -k --keepParent "$APP" NOWAVES_AU.zip
       - uses: actions/upload-artifact@v4
         with:
